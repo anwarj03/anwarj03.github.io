@@ -524,3 +524,16 @@ figure.wu__fig figcaption { margin-top:6px; font-size:12.5px; color:#5a6473; fon
 .wu__pager a { color:#0b4fd4; font-weight:700; text-decoration:none; font-size:14px; }
 .wu__pager a:hover { text-decoration:underline; }
 @media (max-width:639px){ .wu__hero { flex-direction:column; } .wu__doc { padding:18px 14px 8px; } }
+
+/* writeup chat */
+.chat { display:grid; gap:10px; margin:16px 0; padding:14px; background:#f3f6fc; border:1px solid #c7d4ee; border-radius:6px; }
+.chat__msg { max-width:86%; padding:8px 12px 9px; border-radius:10px; box-shadow:0 1px 2px rgba(10,40,120,.12); }
+.chat__msg p { margin:2px 0 0; font-size:14.5px; line-height:1.55; }
+.chat__who { display:block; font:700 11px/1.2 var(--ui); letter-spacing:.04em; text-transform:uppercase; }
+.chat__msg--me { justify-self:end; background:linear-gradient(180deg,#3d8bff,#1f62e0); border:1px solid #1449b8; border-bottom-right-radius:3px; }
+.chat__msg--me p, .chat__msg--me .chat__who { color:#fff; }
+.chat__msg--me .chat__who { opacity:.8; text-align:right; }
+.chat__msg--me code { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); color:#fff; }
+.chat__msg--bot { justify-self:start; background:#fff; border:1px solid #c7d4ee; border-bottom-left-radius:3px; }
+.chat__msg--bot .chat__who { color:#2a8a2a; }
+@media (max-width:639px){ .chat__msg { max-width:96%; } }

@@ -118,7 +118,6 @@
 </nav>
 
 <main id="main">
-<main id="main">
 
   <!-- folder view -->
   <section class="win" id="w-all" aria-labelledby="t-all" data-task="My Writeups">
@@ -143,7 +142,7 @@
           <h3>Details</h3>
           <ul>
             <li><span><svg aria-hidden="true"><use href="#i-folder"/></svg>6 folders</span></li>
-            <li><span><svg aria-hidden="true"><use href="#i-note"/></svg>Writeups coming soon</span></li>
+            <li><span><svg aria-hidden="true"><use href="#i-note"/></svg>Active Directory series added</span></li>
           </ul>
         </div>
       </aside>
@@ -383,25 +382,40 @@
     <div class="win__body">
       <!-- one <article class="proj"> per writeup -->
       <div class="projects" tabindex="0" aria-label="Red Team writeups, scroll sideways for more">
-        <article class="proj proj--soon">
-          <div class="proj__thumb proj__thumb--soon"><svg aria-hidden="true"><use href="#i-note"/></svg></div>
+        <article class="proj">
+          <a class="proj__thumb" href="wu-breaching-ad.html"><img class="shot" src="img/wu/01-breaching-ad/001.webp" alt="" loading="lazy"></a>
           <div class="proj__text">
-            <h3>Coming soon</h3>
-            <p>A new Red Team writeup will be added here.</p>
+            <h3>Breaching AD</h3>
+            <p>Recovering the first valid domain credential five different ways.</p>
+            <ul class="chips"><li>Password spraying</li><li>LDAP pass-back</li><li>Responder</li></ul>
+            <a class="btn proj__open" href="wu-breaching-ad.html">Open writeup</a>
           </div>
         </article>
-        <article class="proj proj--soon">
-          <div class="proj__thumb proj__thumb--soon"><svg aria-hidden="true"><use href="#i-note"/></svg></div>
+        <article class="proj">
+          <a class="proj__thumb" href="wu-enumerating-ad.html"><img class="shot" src="img/wu/02-enumerating-ad/001.webp" alt="" loading="lazy"></a>
           <div class="proj__text">
-            <h3>Coming soon</h3>
-            <p>A new Red Team writeup will be added here.</p>
+            <h3>Enumerating AD</h3>
+            <p>Mapping the domain with net, PowerShell and BloodHound.</p>
+            <ul class="chips"><li>BloodHound</li><li>PowerShell</li><li>net</li></ul>
+            <a class="btn proj__open" href="wu-enumerating-ad.html">Open writeup</a>
           </div>
         </article>
-        <article class="proj proj--soon">
-          <div class="proj__thumb proj__thumb--soon"><svg aria-hidden="true"><use href="#i-note"/></svg></div>
+        <article class="proj">
+          <a class="proj__thumb" href="wu-lateral-movement.html"><img class="shot" src="img/wu/03-lateral-movement-pivoting/001.webp" alt="" loading="lazy"></a>
           <div class="proj__text">
-            <h3>Coming soon</h3>
-            <p>A new Red Team writeup will be added here.</p>
+            <h3>Lateral Movement</h3>
+            <p>Moving host to host with pass-the-hash, session hijacking and tunnels.</p>
+            <ul class="chips"><li>Mimikatz</li><li>Pass-the-hash</li><li>Pivoting</li></ul>
+            <a class="btn proj__open" href="wu-lateral-movement.html">Open writeup</a>
+          </div>
+        </article>
+        <article class="proj">
+          <a class="proj__thumb" href="wu-exploiting-ad.html"><img class="shot" src="img/wu/04-exploiting-ad/001.webp" alt="" loading="lazy"></a>
+          <div class="proj__text">
+            <h3>Exploiting AD</h3>
+            <p>ACL abuse, delegation, AD CS and Golden Tickets up to forest compromise.</p>
+            <ul class="chips"><li>ACL abuse</li><li>AD CS</li><li>Golden Ticket</li></ul>
+            <a class="btn proj__open" href="wu-exploiting-ad.html">Open writeup</a>
           </div>
         </article>
       </div>
@@ -412,7 +426,7 @@
         <a class="proj-nav__all" href="#w-all">Back to all folders</a>
       </div>
     </div>
-    <div class="win__status" aria-hidden="true"><span>0 writeups</span><span>Red Team</span></div>
+    <div class="win__status" aria-hidden="true"><span>4 writeups</span><span>Red Team</span></div>
   </section>
 
 </main>

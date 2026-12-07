@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breaching Active Directory: Anwar Jadbi</title>
+<meta name="description" content="Recovering the first valid domain credential five different ways. A TryHackMe Active Directory writeup by Anwar Jadbi.">
+<meta property="og:title" content="Breaching Active Directory: Anwar Jadbi">
+<meta name="theme-color" content="#0053ee">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="xp.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-shield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd35f"/><stop offset=".55" stop-color="#2a9a2a"/><stop offset="1" stop-color="#16661a"/></linearGradient>
+    <linearGradient id="g-folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#f0b937"/></linearGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0ff"/><stop offset="1" stop-color="#1d5fd8"/></linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 48 48">
+    <path d="M24 2 43 8v15c0 12-8 19.5-19 23C13 42.5 5 35 5 23V8z" fill="url(#g-shield)" stroke="#fff" stroke-width="2.5"/>
+    <path d="M24 2 43 8v15c0 2-.2 3.8-.7 5.5C34 25 16 24 6 30 5.3 27.8 5 25.4 5 23V8z" fill="#fff" opacity=".18"/>
+    <text x="24" y="31" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="#fff" stroke="#0d4a10" stroke-width=".6">aj</text>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 48 48">
+    <path d="M4 12a3 3 0 0 1 3-3h12l4 4h18a3 3 0 0 1 3 3v3H4z" fill="#e2a325"/>
+    <path d="M4 18h40v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="url(#g-folder)" stroke="#c98f16"/>
+    <path d="M6 20h36" stroke="#fff6cf" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-note" viewBox="0 0 48 48">
+    <path d="M10 4h20l9 9v31H10z" fill="#fff" stroke="#8a9bb8" stroke-width="1.5"/>
+    <path d="M30 4v9h9" fill="#dfe8f7" stroke="#8a9bb8" stroke-width="1.5"/>
+    <path d="M15 20h18M15 25h18M15 30h18M15 35h12" stroke="#5a7bb5" stroke-width="2"/>
+    <rect x="6" y="2" width="12" height="7" rx="1.5" fill="#3d7be0"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 48 48">
+    <rect x="3" y="3" width="42" height="42" rx="7" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <circle cx="24" cy="19" r="8" fill="#fff"/>
+    <path d="M10 40c2-8 8-12 14-12s12 4 14 12z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <circle cx="24" cy="14" r="3.2" fill="#fff"/>
+    <path d="M20.5 21h6v15h3v3h-11v-3h3V24h-1z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-mail" viewBox="0 0 48 48">
+    <rect x="4" y="10" width="40" height="28" rx="3" fill="#fff" stroke="#5a7bb5" stroke-width="2"/>
+    <path d="m5 12 19 15 19-15" fill="none" stroke="#5a7bb5" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 48 48">
+    <path d="M24 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="#9aa6b8" stroke="#5d6778" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="6" fill="#eef1f6" stroke="#5d6778" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 48 48">
+    <path d="M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10z" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <path d="m16 24 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-brain" viewBox="0 0 48 48">
+    <rect x="6" y="8" width="36" height="28" rx="4" fill="#2b2f3a" stroke="#5d6778" stroke-width="1.5"/>
+    <path d="M12 16l6 5-6 5M21 27h10" fill="none" stroke="#7cf07c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="16" y="38" width="16" height="4" rx="1" fill="#9aa6b8"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="17" fill="#fff" stroke="#c8331c" stroke-width="4"/><circle cx="24" cy="24" r="9" fill="none" stroke="#c8331c" stroke-width="4"/>
+    <circle cx="24" cy="24" r="3" fill="#c8331c"/><path d="M24 2v9M24 37v9M2 24h9M37 24h9" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-net" viewBox="0 0 48 48">
+    <path d="M12 14l12 10 12-10M24 24v12" stroke="#3a6fd8" stroke-width="3" fill="none"/>
+    <rect x="4" y="6" width="16" height="12" rx="2" fill="#5b8def" stroke="#2148a8" stroke-width="2"/><rect x="28" y="6" width="16" height="12" rx="2" fill="#5b8def" stroke="#2148a8" stroke-width="2"/>
+    <rect x="16" y="32" width="16" height="12" rx="2" fill="#e0502b" stroke="#a13114" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-key" viewBox="0 0 48 48">
+    <circle cx="15" cy="24" r="9" fill="#f5b731" stroke="#a87410" stroke-width="3"/><circle cx="15" cy="24" r="3" fill="#fff"/>
+    <path d="M24 24h20M38 24v8M44 24v6" stroke="#a87410" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-min" viewBox="0 0 12 12"><path d="M2 9.5h6" stroke="#fff" stroke-width="2.4"/></symbol>
+  <symbol id="i-max" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M1.5 2.5h9" stroke="#fff" stroke-width="2.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="index.html" aria-label="Anwar Jadbi, home">
+      <img class="brand__sig" src="img/signature.png" alt="Anwar Jadbi" width="1304" height="383">
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="writeups.html" aria-current="page">Writeups</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="desk" aria-label="Desktop shortcuts">
+  <a class="dicon" href="projects.html"><svg aria-hidden="true"><use href="#i-folder"/></svg>My Projects</a>
+  <a class="dicon" href="writeups.html"><svg aria-hidden="true"><use href="#i-note"/></svg>Writeups</a>
+  <a class="dicon" href="about.html"><svg aria-hidden="true"><use href="#i-user"/></svg>About me</a>
+  <a class="dicon" href="https://github.com/anwarj03"><img src="icons/github.svg" alt="" style="filter:invert(1) drop-shadow(1px 2px 1px rgba(0,0,0,.35))">GitHub</a>
+  <a class="dicon" href="https://www.linkedin.com/in/anwar-jadbi3/"><img src="icons/linkedin.svg" alt="">LinkedIn</a>
+  <a class="dicon" href="cv/Anwar_Jadbi_CV.pdf" target="_blank" rel="noopener" data-open="w-cv"><img src="icons/cv.svg" alt="">My CV</a>
+</nav>
+
+
+<main id="main">
+  <section class="win wu-win" data-task="Breaching AD" aria-labelledby="t-wu">
+    <div class="win__bar"><svg class="win__icon" aria-hidden="true"><use href="#i-note"/></svg><h2 class="win__title" id="t-wu">Breaching Active Directory</h2><div class="win__ctl"></div></div>
+    <div class="win__menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Help</span></div>
+    <div class="win__addr" aria-hidden="true">Address <output>C:\Anwar\Writeups\Red Team\01-breaching-ad.md</output></div>
+    <div class="win__body wu">
+      <nav class="wu__crumbs"><a href="writeups.html#red-team">&#9666; Red Team writeups</a><span>Active Directory series &middot; 1 of 4</span></nav>
+      <header class="wu__hero">
+        <h1>Breaching Active Directory</h1>
+        <p class="wu__meta"><b>Platform:</b> TryHackMe · <b>Module:</b> Active Directory · <b>Topic:</b> Initial access</p>
+        <ul class="wu__skills"><li>NetNTLM password spraying</li><li>LDAP pass-back</li><li>LLMNR/NBT-NS poisoning</li><li>SMB relay</li><li>PXE/MDT credential recovery</li><li>configuration file analysis</li></ul>
+      </header>
+      <div class="wu__doc">
+<h2>Overview</h2>
+<p>Before any Active Directory (AD) exploitation can start, an attacker needs one valid set of domain credentials. It does not have to belong to a privileged account: any valid login is enough to authenticate to the domain and begin enumerating it. This writeup covers the main ways that first credential can be recovered in this lab.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Technique</th>
+<th>Weakness it abuses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Password spraying on an NTLM-protected web app</td>
+<td>Default onboarding password still in use</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LDAP pass-back on a network printer</td>
+<td>Unauthenticated admin page, cleartext LDAP bind</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LLMNR/NBT-NS poisoning with Responder</td>
+<td>Broadcast name resolution, weak NetNTLMv2 passwords, missing SMB signing</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Credential recovery from a PXE/MDT boot image</td>
+<td>Deployment service account stored in <code>bootstrap.ini</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Decrypting a service password from a McAfee database</td>
+<td>Static key used to protect a stored password</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Lab Setup: DNS Comes First</h2>
+<p>Kerberos tickets are bound to hostnames, so every AD tool depends on working DNS. Before anything else, point the attack host at the domain controller for DNS resolution, then check in order:</p>
+<ol>
+<li><code>ping &lt;DC IP&gt;</code>: confirms the lab network is up.</li>
+<li><code>nslookup &lt;domain&gt; &lt;DC IP&gt;</code>: confirms the DC answers DNS for the domain.</li>
+<li><code>nslookup &lt;domain&gt;</code>: confirms the system resolver uses the DC. If this differs from step 2, the DNS configuration is wrong.</li>
+</ol>
+<p>On Kali, NetworkManager's IPv4 DNS setting was changed to the DC address with a public resolver added as a fallback, then the service was restarted.</p>
+<figure class="wu__fig"><img src="img/wu/01-breaching-ad/001.webp" alt="Room overview" loading="lazy" decoding="async"><figcaption>Room overview</figcaption></figure>
+<figure class="wu__fig"><img src="img/wu/01-breaching-ad/002.webp" alt="Lab network diagram" loading="lazy" decoding="async"><figcaption>Lab network diagram</figcaption></figure>
+<figure class="wu__fig"><img src="img/wu/01-breaching-ad/003.webp" alt="Setting the DC as the DNS server in NetworkManager" loading="lazy" decoding="async"><figcaption>Setting the DC as the DNS server in NetworkManager</figcaption></figure>
+<figure class="wu__fig"><img src="img/wu/01-breaching-ad/004.webp" alt="Ping and nslookup checks to confirm DNS and connectivity" loading="lazy" decoding="async"><figcaption>Ping and nslookup checks to confirm DNS and connectivity</figcaption></figure>
+<hr />
+<h2>Technique 1: Password Spraying an NTLM Web Application</h2>
+<p><strong>Target:</strong> an internal web app that uses Windows (NetNTLM) authentication.</p>
+<p>Brute-forcing one account would trigger lockout, so the attack flips the approach: one password is tried against every username. The usernames came from OSINT, and the onboarding password <code>Changeme123</code> was a plausible default that had never been changed.</p>
+<ul>
+<li>A valid credential pair returns <strong>HTTP 200</strong>.</li>
+<li>An invalid pair returns <strong>HTTP 401</strong>.</li>
+</ul>
+<p>A small Python script that accepts a user list, domain, password, and target URL does the spraying. The usage pattern was:</p>
+<pre><code class="language-bash">python3 ntlm_passwordspray.py -u usernames.txt -f &lt;domain&gt; -p Changeme123 -a http://&lt;target-app&gt;/
+</code></pre>
+<p>The output lists each failed login in verbose mode and reports the total number of valid pairs at the end. A few accounts still used the onboarding password, which gave the first working credential.</p>
+<p><strong>Detection note:</strong> a spray leaves a large burst of failed authentications in the logs, so it is noisy even with a single password.</p>
+<hr />
+<h2>Technique 2: LDAP Pass-back on a Network Printer</h2>
+<p><strong>Target:</strong> a printer web interface with no login, whose settings page includes a "Test Settings" button.</p>
+<p>The printer does not reveal the LDAP service password, but it does send an LDAP bind to whatever server is configured. The idea is to point the printer at an attacker-controlled listener and capture the bind.</p>
+<p>Two problems came up:</p>
+<ol>
+<li><strong>A plain <code>nc -lvp 389</code> listener is not enough.</strong> The printer first negotiates SASL, and if the server offers strong mechanisms, the password is never sent in cleartext.</li>
+<li><strong>The fix is a rogue LDAP server that offers only weak mechanisms.</strong> OpenLDAP (<code>slapd</code>) was configured so that only <code>PLAIN</code> and <code>LOGIN</code> are offered, with no minimum security strength:</li>
+</ol>
+<pre><code class="language-ldif"># olcSaslSecProps.ldif
+dn: cn=config
+replace: olcSaslSecProps
+olcSaslSecProps: noanonymous,minssf=0,passcred
+</code></pre>
+<pre><code class="language-bash">sudo ldapmodify -Y EXTERNAL -H ldapi:// -f ./olcSaslSecProps.ldif &amp;&amp; sudo service slapd restart
+ldapsearch -H ldap:// -x -LLL -s base -b &quot;&quot; supportedSASLMechanisms   # should list PLAIN and LOGIN
+</code></pre>
+<p>With the rogue server in place, clicking "Test Settings" on the printer sends the bind in cleartext. The printer then reports an error about the distinguished name, but the credentials have already crossed the wire. They were captured with:</p>
+<pre><code class="language-bash">sudo tcpdump -SX -i &lt;vpn-interface&gt; tcp port 389
+</code></pre>
+<p>The capture shows the simple-bind username (<code>&lt;domain&gt;\svcLDAP</code>) and its password in plain text.</p>
+<hr />
+<h2>Technique 3: Poisoning with Responder and Cracking or Relaying NetNTLMv2</h2>
+<p><strong>Concept:</strong> LLMNR, NBT-NS, and WPAD are fallback name resolution protocols. When a host cannot resolve a name through DNS, it broadcasts the question, and anyone on the segment can answer. Responder answers those broadcasts and then serves SMB/HTTP to capture the authentication attempt.</p>
+<pre><code class="language-bash">sudo responder -I &lt;vpn-interface&gt;
+</code></pre>
+<p>Responder waits for a host to request a resource, sends back a poisoned answer, and captures the NTLMv2-SSP challenge-response:</p>
+<pre><code class="language-text">[SMBv2] NTLMv2-SSP Username : ZA\&lt;service account&gt;
+[SMBv2] NTLMv2-SSP Hash     : &lt;user&gt;::ZA:&lt;challenge&gt;:&lt;response&gt;
+</code></pre>
+<p><strong>Offline cracking:</strong> the captured hash is saved to a file and cracked with hashcat mode 5600 (NTLMv2):</p>
+<pre><code class="language-bash">hashcat -m 5600 hash.txt passwords.txt --force
+</code></pre>
+<p><strong>Relaying</strong> is faster but has stricter conditions. It only works when:</p>
+<ul>
+<li>SMB signing is disabled or not enforced on the target, so the relayed message can be modified.</li>
+<li>The relayed account has rights on the target. Relaying a local administrator is the best case.</li>
+</ul>
+<p>Without prior knowledge of the accounts, a blind relay is a gamble. The better sequence is to breach AD first and then enumerate which hosts the account can reach.</p>
+<hr />
+<h2>Technique 4: Credentials from the PXE Boot Image (MDT)</h2>
+<p><strong>Concept:</strong> Microsoft Deployment Toolkit (MDT) builds PXE boot images for new machines. Those images often contain a deployment account in plain text so the installer can join the domain.</p>
+<p>Steps:</p>
+<ol>
+<li>Locate the MDT server and fetch its boot configuration (BCD) file over TFTP. TFTP cannot list directories, so the exact file name is needed. In this lab it was an <code>x64{...}.bcd</code> file that rotates daily.</li>
+<li>Read the BCD file with the <code>Get-WimFile</code> function from PowerPXE to find the path of the boot WIM image.</li>
+<li>Download the WIM image over TFTP. The image is large (about 340 MB), so the transfer takes a few minutes.</li>
+<li>Run <code>Get-FindCredentials</code> from PowerPXE against the WIM. It extracts <code>bootstrap.ini</code> and prints the <code>UserID</code>, <code>UserDomain</code>, and <code>UserPassword</code> values from the deployment share settings.</li>
+</ol>
+<p>The result was a working deployment-service account. Doing the same steps manually is possible: extract the WIM and search for <code>bootstrap.ini</code>.</p>
+<hr />
+<h2>Technique 5: Passwords Stored in McAfee Configuration</h2>
+<p><strong>Target:</strong> a host where McAfee Endpoint Security is installed. Access came from the SSH foothold on the jump host.</p>
+<p>McAfee saves the credentials it uses to talk to its orchestrator in a SQLite database:</p>
+<pre><code class="language-text">C:\ProgramData\McAfee\Agent\DB\ma.db
+</code></pre>
+<ol>
+<li>Copy <code>ma.db</code> off the host with <code>scp</code>.</li>
+<li>Open it in DB Browser for SQLite and inspect the <code>AGENT_REPOSITORIES</code> table.</li>
+<li>The second row holds the <code>DOMAIN</code>, <code>AUTH_USER</code>, and <code>AUTH_PASSWD</code> values. The password is stored encrypted, but McAfee uses a known static key.</li>
+<li>Decrypt it with the public <code>mcafee-sitelist-pwd-decryption</code> script, which was originally written for Python 2 and later updated for Python 3.</li>
+</ol>
+<p>The decrypted value was a valid AD service account credential.</p>
+<p><strong>Lesson:</strong> hiding a file is not the same as protecting it. A config file protected only by its location leaks whatever it stores.</p>
+<hr />
+<h2>Result</h2>
+<p>Several independent paths each produced a valid AD credential:</p>
+<ul>
+<li>Password spraying with the onboarding password</li>
+<li>Cleartext LDAP bind captured from a printer</li>
+<li>NetNTLMv2 capture via poisoning, which can be cracked offline</li>
+<li>Deployment account from a PXE boot image</li>
+<li>Service account decrypted from a McAfee database</li>
+</ul>
+<p>Any one of these is enough to move on to enumeration.</p>
+<hr />
+<h2>Mitigations</h2>
+<ul>
+<li><strong>Users:</strong> train staff not to share credentials and to ignore suspicious emails.</li>
+<li><strong>Exposure:</strong> keep NTLM and LDAP services off the internet. Put them on an intranet behind a VPN with MFA.</li>
+<li><strong>Network access control:</strong> block rogue devices from plugging into the network.</li>
+<li><strong>SMB signing:</strong> enforce it to stop relay attacks.</li>
+<li><strong>Least privilege:</strong> service accounts should only have the rights they need, so a stolen one is worth less.</li>
+<li><strong>Passwords:</strong> change onboarding defaults and enforce lockout and monitoring for spraying.</li>
+</ul>
+<hr />
+<h2>Takeaways</h2>
+<ul>
+<li>The first credential does not need to be powerful; it only needs to be valid.</li>
+<li>Each technique exploits a habit or a setting: default passwords, cleartext protocols, trusting broadcast name resolution, leftover deployment files, and secrets stored in config files.</li>
+<li>Keep DNS working. Most "the tool doesn't work" problems in AD labs are DNS problems.</li>
+</ul>
+<nav class="wu__pager"><a href="writeups.html#red-team">&#9666; All Red Team writeups</a><a href="wu-enumerating-ad.html">Enumerating AD &#9656;</a></nav>
+      </div>
+    </div>
+    <div class="win__status" aria-hidden="true"><span>1 of 4</span><span>Red Team</span></div>
+  </section>
+</main>
+
+
+<!-- CV viewer: opens from the My CV desktop icon -->
+<section class="win win--app" id="w-cv" aria-labelledby="t-cv" data-task="My CV" data-app hidden>
+  <div class="win__bar">
+    <svg class="win__icon" aria-hidden="true"><use href="#i-note"/></svg>
+    <h2 class="win__title" id="t-cv">Anwar_Jadbi_CV.pdf</h2>
+    <div class="win__ctl"></div>
+  </div>
+  <div class="win__addr cvwin__tools">
+    <span aria-hidden="true">Address</span><output aria-hidden="true">C:\Anwar\My CV\Anwar_Jadbi_CV.pdf</output>
+    <a class="btn btn--sm" href="cv/Anwar_Jadbi_CV.pdf" download>Download</a>
+    <a class="btn btn--sm" href="cv/Anwar_Jadbi_CV.pdf" target="_blank" rel="noopener">Open in new tab</a>
+  </div>
+  <div class="win__body cvwin__body">
+    <img class="cvwin__page" alt="Anwar Jadbi CV, page 1" width="1600" height="2263" data-src="cv/page-1.webp">
+  </div>
+</section>
+
+
+<!-- start menu -->
+<div class="menu" id="startmenu" hidden>
+  <div class="menu__head"><span class="menu__pic"><svg aria-hidden="true"><use href="#i-user"/></svg></span>Anwar Jadbi</div>
+  <div class="menu__cols">
+    <ul>
+      <li><a href="projects.html"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><b>Projects</b><small>Labs and tools</small></span></a></li>
+      <li><a href="writeups.html"><svg aria-hidden="true"><use href="#i-note"/></svg><span><b>Writeups</b><small>CTFs and notes</small></span></a></li>
+      <li><a href="about.html"><svg aria-hidden="true"><use href="#i-user"/></svg><span><b>About</b><small>Who I am</small></span></a></li>
+    </ul>
+    <ul class="menu__right">
+      <li><a href="mailto:anwarjadbi1@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email</a></li>
+      <li><a href="https://www.linkedin.com/in/anwar-jadbi3/"><img src="icons/linkedin.svg" alt="">LinkedIn</a></li>
+      <li><a href="https://github.com/anwarj03"><img src="icons/github.svg" alt="">GitHub</a></li>
+      <li><a href="https://tryhackme.com/p/Mr.4nw4r"><img src="icons/tryhackme.svg" alt="">TryHackMe</a></li>
+    </ul>
+  </div>
+  <div class="menu__foot"><span>© 2026 Anwar Jadbi</span></div>
+</div>
+
+<div class="taskbar">
+  <button class="start" type="button" aria-expanded="false" aria-controls="startmenu">start</button>
+  <div class="tasks" aria-label="Open windows"></div>
+  <div class="tray">
+    <a href="https://github.com/anwarj03" aria-label="GitHub"><img src="icons/github.svg" alt=""></a>
+    <a href="https://www.linkedin.com/in/anwar-jadbi3/" aria-label="LinkedIn"><img src="icons/linkedin.svg" alt=""></a>
+    <time id="clock"></time>
+  </div>
+</div>
+
+<script src="xp.js"></script>
+</body>
+</html>

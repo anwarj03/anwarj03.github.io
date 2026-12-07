@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enumerating Active Directory: Anwar Jadbi</title>
+<meta name="description" content="Mapping the domain with net, PowerShell and BloodHound. A TryHackMe Active Directory writeup by Anwar Jadbi.">
+<meta property="og:title" content="Enumerating Active Directory: Anwar Jadbi">
+<meta name="theme-color" content="#0053ee">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="xp.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-shield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd35f"/><stop offset=".55" stop-color="#2a9a2a"/><stop offset="1" stop-color="#16661a"/></linearGradient>
+    <linearGradient id="g-folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#f0b937"/></linearGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0ff"/><stop offset="1" stop-color="#1d5fd8"/></linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 48 48">
+    <path d="M24 2 43 8v15c0 12-8 19.5-19 23C13 42.5 5 35 5 23V8z" fill="url(#g-shield)" stroke="#fff" stroke-width="2.5"/>
+    <path d="M24 2 43 8v15c0 2-.2 3.8-.7 5.5C34 25 16 24 6 30 5.3 27.8 5 25.4 5 23V8z" fill="#fff" opacity=".18"/>
+    <text x="24" y="31" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="#fff" stroke="#0d4a10" stroke-width=".6">aj</text>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 48 48">
+    <path d="M4 12a3 3 0 0 1 3-3h12l4 4h18a3 3 0 0 1 3 3v3H4z" fill="#e2a325"/>
+    <path d="M4 18h40v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="url(#g-folder)" stroke="#c98f16"/>
+    <path d="M6 20h36" stroke="#fff6cf" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-note" viewBox="0 0 48 48">
+    <path d="M10 4h20l9 9v31H10z" fill="#fff" stroke="#8a9bb8" stroke-width="1.5"/>
+    <path d="M30 4v9h9" fill="#dfe8f7" stroke="#8a9bb8" stroke-width="1.5"/>
+    <path d="M15 20h18M15 25h18M15 30h18M15 35h12" stroke="#5a7bb5" stroke-width="2"/>
+    <rect x="6" y="2" width="12" height="7" rx="1.5" fill="#3d7be0"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 48 48">
+    <rect x="3" y="3" width="42" height="42" rx="7" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <circle cx="24" cy="19" r="8" fill="#fff"/>
+    <path d="M10 40c2-8 8-12 14-12s12 4 14 12z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <circle cx="24" cy="14" r="3.2" fill="#fff"/>
+    <path d="M20.5 21h6v15h3v3h-11v-3h3V24h-1z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-mail" viewBox="0 0 48 48">
+    <rect x="4" y="10" width="40" height="28" rx="3" fill="#fff" stroke="#5a7bb5" stroke-width="2"/>
+    <path d="m5 12 19 15 19-15" fill="none" stroke="#5a7bb5" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 48 48">
+    <path d="M24 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="#9aa6b8" stroke="#5d6778" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="6" fill="#eef1f6" stroke="#5d6778" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 48 48">
+    <path d="M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10z" fill="url(#g-blue)" stroke="#fff" stroke-width="2"/>
+    <path d="m16 24 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-brain" viewBox="0 0 48 48">
+    <rect x="6" y="8" width="36" height="28" rx="4" fill="#2b2f3a" stroke="#5d6778" stroke-width="1.5"/>
+    <path d="M12 16l6 5-6 5M21 27h10" fill="none" stroke="#7cf07c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="16" y="38" width="16" height="4" rx="1" fill="#9aa6b8"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="17" fill="#fff" stroke="#c8331c" stroke-width="4"/><circle cx="24" cy="24" r="9" fill="none" stroke="#c8331c" stroke-width="4"/>
+    <circle cx="24" cy="24" r="3" fill="#c8331c"/><path d="M24 2v9M24 37v9M2 24h9M37 24h9" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-net" viewBox="0 0 48 48">
+    <path d="M12 14l12 10 12-10M24 24v12" stroke="#3a6fd8" stroke-width="3" fill="none"/>
+    <rect x="4" y="6" width="16" height="12" rx="2" fill="#5b8def" stroke="#2148a8" stroke-width="2"/><rect x="28" y="6" width="16" height="12" rx="2" fill="#5b8def" stroke="#2148a8" stroke-width="2"/>
+    <rect x="16" y="32" width="16" height="12" rx="2" fill="#e0502b" stroke="#a13114" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-key" viewBox="0 0 48 48">
+    <circle cx="15" cy="24" r="9" fill="#f5b731" stroke="#a87410" stroke-width="3"/><circle cx="15" cy="24" r="3" fill="#fff"/>
+    <path d="M24 24h20M38 24v8M44 24v6" stroke="#a87410" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-min" viewBox="0 0 12 12"><path d="M2 9.5h6" stroke="#fff" stroke-width="2.4"/></symbol>
+  <symbol id="i-max" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M1.5 2.5h9" stroke="#fff" stroke-width="2.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="index.html" aria-label="Anwar Jadbi, home">
+      <img class="brand__sig" src="img/signature.png" alt="Anwar Jadbi" width="1304" height="383">
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="writeups.html" aria-current="page">Writeups</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="desk" aria-label="Desktop shortcuts">
+  <a class="dicon" href="projects.html"><svg aria-hidden="true"><use href="#i-folder"/></svg>My Projects</a>
+  <a class="dicon" href="writeups.html"><svg aria-hidden="true"><use href="#i-note"/></svg>Writeups</a>
+  <a class="dicon" href="about.html"><svg aria-hidden="true"><use href="#i-user"/></svg>About me</a>
+  <a class="dicon" href="https://github.com/anwarj03"><img src="icons/github.svg" alt="" style="filter:invert(1) drop-shadow(1px 2px 1px rgba(0,0,0,.35))">GitHub</a>
+  <a class="dicon" href="https://www.linkedin.com/in/anwar-jadbi3/"><img src="icons/linkedin.svg" alt="">LinkedIn</a>
+  <a class="dicon" href="cv/Anwar_Jadbi_CV.pdf" target="_blank" rel="noopener" data-open="w-cv"><img src="icons/cv.svg" alt="">My CV</a>
+</nav>
+
+
+<main id="main">
+  <section class="win wu-win" data-task="Enumerating AD" aria-labelledby="t-wu">
+    <div class="win__bar"><svg class="win__icon" aria-hidden="true"><use href="#i-note"/></svg><h2 class="win__title" id="t-wu">Enumerating Active Directory</h2><div class="win__ctl"></div></div>
+    <div class="win__menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Help</span></div>
+    <div class="win__addr" aria-hidden="true">Address <output>C:\Anwar\Writeups\Red Team\02-enumerating-ad.md</output></div>
+    <div class="win__body wu">
+      <nav class="wu__crumbs"><a href="writeups.html#red-team">&#9666; Red Team writeups</a><span>Active Directory series &middot; 2 of 4</span></nav>
+      <header class="wu__hero">
+        <h1>Enumerating Active Directory</h1>
+        <p class="wu__meta"><b>Platform:</b> TryHackMe · <b>Module:</b> Active Directory · <b>Topic:</b> Post-compromise enumeration</p>
+        <ul class="wu__skills"><li>RDP</li><li>RSAT / MMC</li><li>`net` commands</li><li>PowerShell AD cmdlets</li><li>runas `/netonly`</li><li>SharpHound</li><li>BloodHound</li></ul>
+      </header>
+      <div class="wu__doc">
+<h2>Overview</h2>
+<p>With one valid domain account from the <a href="wu-breaching-ad.html">breaching step</a>, the next job is to map the domain: who the users are, which groups they belong to, what the password policy is, and where the privileged paths run. This is a mapping step, not an exploit. The output decides which exploitation path to try next.</p>
+<p>Four tools were used, from most visual to most detailed:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Interface</th>
+<th>Strength</th>
+<th>Drawback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMC snap-ins (RSAT)</td>
+<td>GUI over RDP</td>
+<td>Browse the directory visually</td>
+<td>Needs a desktop session</td>
+</tr>
+<tr>
+<td><code>net</code> commands</td>
+<td><code>cmd.exe</code></td>
+<td>Quick, built in, rarely monitored</td>
+<td>Output truncated for users with many groups</td>
+</tr>
+<tr>
+<td>PowerShell AD cmdlets</td>
+<td><code>powershell</code></td>
+<td>Detailed, filterable</td>
+<td>Closely watched by defenders</td>
+</tr>
+<tr>
+<td>SharpHound + BloodHound</td>
+<td>Collector + graph UI</td>
+<td>Shows attack paths, not just lists</td>
+<td>Noisy, often caught by AV/EDR</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Setup: Access and DNS</h2>
+<figure class="wu__fig"><img src="img/wu/02-enumerating-ad/001.webp" alt="Room overview" loading="lazy" decoding="async"><figcaption>Room overview</figcaption></figure>
+<figure class="wu__fig"><img src="img/wu/02-enumerating-ad/002.webp" alt="Lab network diagram" loading="lazy" decoding="async"><figcaption>Lab network diagram</figcaption></figure>
+<p>The jump host (<code>THMJMP1</code>) was reached over RDP and SSH with the provisioned credentials. From a non-domain-joined Kali machine, DNS had to point at the domain controller before the domain could be resolved. The same DNS fix from the previous room applies: set the DC as the first resolver and keep a public resolver as a fallback.</p>
+<figure class="wu__fig"><img src="img/wu/02-enumerating-ad/003.webp" alt="Configuring the DC as the DNS server" loading="lazy" decoding="async"><figcaption>Configuring the DC as the DNS server</figcaption></figure>
+<p><strong>Access used:</strong> the RDP session and SSH session both landed on the domain-joined jump host, which is where the enumeration tools were run from.</p>
+<figure class="wu__fig"><img src="img/wu/02-enumerating-ad/004.webp" alt="RDP session to the jump host" loading="lazy" decoding="async"><figcaption>RDP session to the jump host</figcaption></figure>
+<figure class="wu__fig"><img src="img/wu/02-enumerating-ad/005.webp" alt="SSH session to the jump host" loading="lazy" decoding="async"><figcaption>SSH session to the jump host</figcaption></figure>
+<hr />
+<h2>Method 1: MMC with the AD Snap-ins</h2>
+<p>The AD Users and Computers, AD Sites and Services, and AD Domains and Trusts snap-ins come with RSAT. Starting MMC normally fails on a non-domain-joined machine, so MMC was started from a <code>runas /netonly</code> prompt, which makes every network connection use the injected domain credentials.</p>
+<p>Once MMC was pointed at the <code>za</code> domain:</p>
+<ul>
+<li>The OU tree showed the People OU split into department OUs.</li>
+<li>Clicking a user exposed its properties and group memberships.</li>
+<li>The Servers and Workstations OUs listed the domain-joined machines.</li>
+</ul>
+<p><strong>Takeaway:</strong> the GUI gives the best overview and fast searching, but it cannot gather domain-wide attributes in bulk and needs RDP.</p>
+<hr />
+<h2>Method 2: <code>net</code> Commands</h2>
+<p><code>net</code> works from plain <code>cmd.exe</code>, so it suits a shell from a phishing payload or RAT.</p>
+<pre><code class="language-cmd">net user /domain
+net user &lt;username&gt; /domain
+net group /domain
+net group &quot;Tier 1 Admins&quot; /domain
+net accounts /domain
+</code></pre>
+<ul>
+<li><code>net user /domain</code> lists every account, which gives a sense of the domain size.</li>
+<li><code>net group "Tier 1 Admins" /domain</code> lists the members of a privileged group.</li>
+<li><code>net accounts /domain</code> shows the password policy: lockout threshold, lockout duration, minimum length, and history.</li>
+</ul>
+<p><strong>Policy matters for spraying.</strong> The lockout threshold sets how many guesses are safe per account, so this output decides how aggressive a later spray can be.</p>
+<p><strong>Limitations:</strong> the <code>net</code> command must run on a domain-joined machine or with injected credentials, and it truncates group lists for users in more than about ten groups.</p>
+<hr />
+<h2>Method 3: PowerShell AD Cmdlets</h2>
+<p>The RSAT tooling installs the <code>ActiveDirectory</code> module, which adds more than 50 cmdlets. Because the host is not domain-joined, every query needs <code>-Server</code> pointing at the DC.</p>
+<pre><code class="language-powershell">Get-ADUser -Identity &lt;user&gt; -Server &lt;domain&gt; -Properties *
+Get-ADUser -Filter 'Name -like &quot;*stevens&quot;' -Server &lt;domain&gt; | Format-Table Name,SamAccountName -Auto
+Get-ADGroup -Identity Administrators -Server &lt;domain&gt;
+Get-ADGroupMember -Identity Administrators -Server &lt;domain&gt;
+Get-ADDomain -Server &lt;domain&gt;
+</code></pre>
+<p>Other useful queries from the room:</p>
+<ul>
+<li><strong>Recently changed objects, including deleted ones:</strong>
+  <code>powershell
+  Get-ADObject -Filter 'whenChanged -gt $ChangeDate' -includeDeletedObjects -Server &lt;domain&gt;</code></li>
+<li><strong>Accounts with failed password attempts,</strong> which a spray should avoid to prevent lockouts:
+  <code>powershell
+  Get-ADObject -Filter 'badPwdCount -gt 0' -Server &lt;domain&gt;</code></li>
+</ul>
+<p><strong>Note on changing objects:</strong> the same module can reset passwords with <code>Set-ADAccountPassword</code>, but this is exploitation, not enumeration, and the room only used it as a demonstration on the provided account. It should not be run against accounts outside the lab.</p>
+<p><strong>Drawback:</strong> PowerShell is watched much more closely than <code>cmd.exe</code>, and the module must be installed first.</p>
+<hr />
+<h2>Method 4: SharpHound and BloodHound</h2>
+<p><strong>Concept:</strong> "Defenders think in lists, attackers think in graphs." BloodHound converts AD relationships into a graph, so a path like <em>user → group → nested group → Domain Admins</em> is visible in one drawing.</p>
+<ul>
+<li><strong>SharpHound</strong> is the collector. It walks the domain and writes a timestamped ZIP of JSON files.</li>
+<li><strong>BloodHound</strong> is the viewer. It loads the ZIP into a Neo4j graph database and draws the paths.</li>
+<li>The two versions must match. This lab used BloodHound 4.1.0.</li>
+</ul>
+<p>Collection was run from the jump host, under the injected credentials, with the <code>All</code> method set and DCs excluded to reduce noise:</p>
+<pre><code class="language-cmd">SharpHound.exe --CollectionMethods All --Domain &lt;domain&gt; --ExcludeDCs
+</code></pre>
+<p>Parameters explained:</p>
+<ul>
+<li><code>--CollectionMethods</code>: <code>Default</code> or <code>All</code>. After the first full run, <code>Session</code> is enough to refresh logon data quickly.</li>
+<li><code>--Domain</code>: the domain to enumerate. Trusted domains can be enumerated the same way.</li>
+<li><code>--ExcludeDCs</code>: stops SharpHound from touching domain controllers.</li>
+</ul>
+<p>The collection took under a minute in this small lab. In a real environment, a first run can take hours.</p>
+<p>Loading the data:</p>
+<pre><code class="language-bash">neo4j console start
+bloodhound --no-sandbox
+</code></pre>
+<p>The ZIP was copied off the jump host with <code>scp</code> and dropped into BloodHound.</p>
+<p><strong>Findings:</strong></p>
+<ul>
+<li><strong>Node info</strong> for the compromised account showed its group memberships and local-admin rights.</li>
+<li>The <strong>Find all Domain Admins</strong> query showed a Tier 0 Admins group nested inside Domain Admins. Every member of that nested group is effectively a Domain Admin.</li>
+<li>A <strong>shortest-path</strong> query from the compromised account to the Tier 1 Admins group found an existing session: a Tier 1 admin had logged on to a workstation, and the compromised account could RDP to that workstation. Dumping that admin's credentials from memory was the next step in that path.</li>
+</ul>
+<p><strong>Session data goes stale:</strong> SharpHound takes a point-in-time snapshot, so logon sessions shown in BloodHound may already be gone. Re-collect sessions at intervals during an engagement, and clear old session data before importing a fresh run.</p>
+<p><strong>Drawback:</strong> SharpHound is noisy, and common EDR products detect it. Running it under a domain account from a non-domain-joined machine keeps the traffic off the attacker's own system, but it still generates LDAP and logon activity that defenders can see.</p>
+<hr />
+<h2>Detection and Mitigation</h2>
+<p>Enumeration is hard to stop because it looks like normal administration. Practical defenses:</p>
+<ul>
+<li>Alert on bursts of logon events from a single account, which SharpHound session collection creates.</li>
+<li>Write detections for SharpHound binaries and the RSAT tooling.</li>
+<li>Monitor <code>cmd.exe</code> and PowerShell use from accounts that should not run them.</li>
+<li>Run the same tools defensively to find and fix over-privileged paths before an attacker does.</li>
+</ul>
+<hr />
+<h2>Takeaways</h2>
+<ul>
+<li><strong>Four tools, four levels of detail:</strong> MMC (visual), <code>net</code> (quick and quiet), PowerShell (detailed), BloodHound (attack paths).</li>
+<li><strong>BloodHound shows paths, not lists.</strong> SharpHound collects the data and BloodHound visualizes it.</li>
+<li><strong>Many "it doesn't work" moments come from DNS</strong> and the Kerberos-versus-NTLM difference. Using a hostname makes Windows try Kerberos first; using an IP forces NTLM.</li>
+</ul>
+<nav class="wu__pager"><a href="wu-breaching-ad.html">&#9666; Breaching AD</a><a href="wu-lateral-movement.html">Lateral Movement &#9656;</a></nav>
+      </div>
+    </div>
+    <div class="win__status" aria-hidden="true"><span>2 of 4</span><span>Red Team</span></div>
+  </section>
+</main>
+
+
+<!-- CV viewer: opens from the My CV desktop icon -->
+<section class="win win--app" id="w-cv" aria-labelledby="t-cv" data-task="My CV" data-app hidden>
+  <div class="win__bar">
+    <svg class="win__icon" aria-hidden="true"><use href="#i-note"/></svg>
+    <h2 class="win__title" id="t-cv">Anwar_Jadbi_CV.pdf</h2>
+    <div class="win__ctl"></div>
+  </div>
+  <div class="win__addr cvwin__tools">
+    <span aria-hidden="true">Address</span><output aria-hidden="true">C:\Anwar\My CV\Anwar_Jadbi_CV.pdf</output>
+    <a class="btn btn--sm" href="cv/Anwar_Jadbi_CV.pdf" download>Download</a>
+    <a class="btn btn--sm" href="cv/Anwar_Jadbi_CV.pdf" target="_blank" rel="noopener">Open in new tab</a>
+  </div>
+  <div class="win__body cvwin__body">
+    <img class="cvwin__page" alt="Anwar Jadbi CV, page 1" width="1600" height="2263" data-src="cv/page-1.webp">
+  </div>
+</section>
+
+
+<!-- start menu -->
+<div class="menu" id="startmenu" hidden>
+  <div class="menu__head"><span class="menu__pic"><svg aria-hidden="true"><use href="#i-user"/></svg></span>Anwar Jadbi</div>
+  <div class="menu__cols">
+    <ul>
+      <li><a href="projects.html"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><b>Projects</b><small>Labs and tools</small></span></a></li>
+      <li><a href="writeups.html"><svg aria-hidden="true"><use href="#i-note"/></svg><span><b>Writeups</b><small>CTFs and notes</small></span></a></li>
+      <li><a href="about.html"><svg aria-hidden="true"><use href="#i-user"/></svg><span><b>About</b><small>Who I am</small></span></a></li>
+    </ul>
+    <ul class="menu__right">
+      <li><a href="mailto:anwarjadbi1@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email</a></li>
+      <li><a href="https://www.linkedin.com/in/anwar-jadbi3/"><img src="icons/linkedin.svg" alt="">LinkedIn</a></li>
+      <li><a href="https://github.com/anwarj03"><img src="icons/github.svg" alt="">GitHub</a></li>
+      <li><a href="https://tryhackme.com/p/Mr.4nw4r"><img src="icons/tryhackme.svg" alt="">TryHackMe</a></li>
+    </ul>
+  </div>
+  <div class="menu__foot"><span>© 2026 Anwar Jadbi</span></div>
+</div>
+
+<div class="taskbar">
+  <button class="start" type="button" aria-expanded="false" aria-controls="startmenu">start</button>
+  <div class="tasks" aria-label="Open windows"></div>
+  <div class="tray">
+    <a href="https://github.com/anwarj03" aria-label="GitHub"><img src="icons/github.svg" alt=""></a>
+    <a href="https://www.linkedin.com/in/anwar-jadbi3/" aria-label="LinkedIn"><img src="icons/linkedin.svg" alt=""></a>
+    <time id="clock"></time>
+  </div>
+</div>
+
+<script src="xp.js"></script>
+</body>
+</html>

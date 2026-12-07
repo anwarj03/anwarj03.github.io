@@ -484,8 +484,9 @@ a.proj__thumb--diagram { display: block; cursor: zoom-in; }
 .cvwin__page { display: block; width: 100%; max-width: 820px; height: auto; margin: 0 auto; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
 
 /* writeup article */
-.proj__thumb--wulogo { background:#0b1f49; }
-.proj__thumb--wulogo img { position:absolute; inset:12%; width:76%; height:76%; object-fit:contain; filter:drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+.proj__thumb--wulogo { background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e7effd 70%, #d4e2fa 100%); }
+.proj__thumb--wulogo img { position:absolute; inset:8%; width:84%; height:84%; object-fit:contain; transition:transform .3s; filter:drop-shadow(0 4px 6px rgba(10,40,120,.2)); }
+.proj:hover .proj__thumb--wulogo img { transform:scale(1.03); }
 .win__body.wu { padding:0; background:#fff; }
 .wu__crumbs { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:8px 16px; background:#ece9d8; border-bottom:1px solid #c9b79a; font-size:13px; }
 .wu__crumbs a { color:#0b3ea8; font-weight:700; text-decoration:none; }
